@@ -43,12 +43,11 @@ workers:
   #   - BackgroundAsync - Workers operate asynchronously in the background, processing tasks with async capabilities.
   mode: BackgroundQueue
 
-  
 # Queue Configuration
 queue:
   kind: Redis
   # Redis connection URI
-  uri: {{ get_env(name="REDIS_URL", default="redis://127.0.0.1") }}
+  uri: "op://WarWeaver/warweaver-dev/cache/url"
   # Dangerously flush all data in Redis on startup. dangerous operation, make sure that you using this flag only on dev environments or test mode
   dangerously_flush: false
 
@@ -80,17 +79,17 @@ mailer:
 # Database Configuration
 database:
   # Database connection URI
-  uri: {{ get_env(name="DATABASE_URL", default="postgres://loco:loco@localhost:5432/warweaver_development") }}
+  uri: "postgres://{{ op://WarWeaver/warweaver-dev/database/username }}:{{ op://WarWeaver/warweaver-dev/database/password }}@{{ op://WarWeaver/warweaver-dev/database/host }}:{{ op://WarWeaver/warweaver-dev/database/port }}/{{ op://WarWeaver/warweaver-dev/database/db_name }}"
   # When enabled, the sql query will be logged.
   enable_logging: false
   # Set the timeout duration when acquiring a connection.
-  connect_timeout: {{ get_env(name="DB_CONNECT_TIMEOUT", default="500") }}
+  connect_timeout: { { get_env(name="DB_CONNECT_TIMEOUT", default="500") } }
   # Set the idle duration before closing a connection.
-  idle_timeout: {{ get_env(name="DB_IDLE_TIMEOUT", default="500") }}
+  idle_timeout: { { get_env(name="DB_IDLE_TIMEOUT", default="500") } }
   # Minimum number of connections for a pool.
-  min_connections: {{ get_env(name="DB_MIN_CONNECTIONS", default="1") }}
+  min_connections: { { get_env(name="DB_MIN_CONNECTIONS", default="1") } }
   # Maximum number of connections for a pool.
-  max_connections: {{ get_env(name="DB_MAX_CONNECTIONS", default="1") }}
+  max_connections: { { get_env(name="DB_MAX_CONNECTIONS", default="1") } }
   # Run migration up when application loaded
   auto_migrate: true
   # Truncate database when application loaded. This is a dangerous operation, make sure that you using this flag only on dev environments or test mode
@@ -103,6 +102,6 @@ auth:
   # JWT authentication
   jwt:
     # Secret key for token generation and verification
-    secret: HiMd9ROC1VCVBA4rriGq
+    secret: "op://WarWeaver/warweaver-dev/auth/AUTH_SECRET"
     # Token expiration time in seconds
     expiration: 604800 # 7 days

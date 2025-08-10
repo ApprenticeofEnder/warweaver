@@ -1,4 +1,4 @@
-**/config/local.yaml
+**/config/*.yaml
 **/config/*.local.yaml
 **/config/production.yaml
 
