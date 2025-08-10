@@ -1,0 +1,12 @@
+name: warweaver-dev
+
+services:
+  postgres:
+    image: docker.io/postgres
+    environment:
+      POSTGRES_USER: "op://WarWeaver/warweaver-dev/database/username"
+      POSTGRES_PASSWORD: "op://WarWeaver/warweaver-dev/database/password"
+      POSTGRES_DB: "op://WarWeaver/warweaver-dev/database/db_name"
+    ports:
+      - "{{ op://WarWeaver/warweaver-dev/database/port }}:5432"
+    restart: unless-stopped
