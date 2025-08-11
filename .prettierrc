@@ -3,7 +3,8 @@
     {
       "files": "*.yaml",
       "options": {
-        "bracketSpacing": false
+        "bracketSpacing": false,
+        "printWidth": 120
       }
     }
   ]

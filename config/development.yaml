@@ -47,7 +47,7 @@ workers:
 queue:
   kind: Redis
   # Redis connection URI
-  uri: "op://WarWeaver/warweaver-dev/cache/url"
+  uri: {{get_env(name="CACHE_URL", default="redis://127.0.0.1")}}
   # Dangerously flush all data in Redis on startup. dangerous operation, make sure that you using this flag only on dev environments or test mode
   dangerously_flush: false
 
@@ -79,7 +79,7 @@ mailer:
 # Database Configuration
 database:
   # Database connection URI
-  uri: "postgres://{{ op://WarWeaver/warweaver-dev/database/username }}:{{ op://WarWeaver/warweaver-dev/database/password }}@{{ op://WarWeaver/warweaver-dev/database/host }}:{{ op://WarWeaver/warweaver-dev/database/port }}/{{ op://WarWeaver/warweaver-dev/database/db_name }}"
+  uri: {{get_env(name="DB_URL", default="postgres://postgres:postgres@localhost:5432/warweaver-dev")}}
   # When enabled, the sql query will be logged.
   enable_logging: false
   # Set the timeout duration when acquiring a connection.
@@ -97,11 +97,26 @@ database:
   # Recreating schema when application loaded.  This is a dangerous operation, make sure that you using this flag only on dev environments or test mode
   dangerously_recreate: false
 
+# Cache Configuration
+cache:
+  kind: Redis
+  uri: {{get_env(name="CACHE_URL", default="redis://127.0.0.1")}}
+  max_size: 10
+
 # Authentication Configuration
 auth:
   # JWT authentication
   jwt:
     # Secret key for token generation and verification
-    secret: "op://WarWeaver/warweaver-dev/auth/AUTH_SECRET"
+    secret: {{get_env(name="AUTH_SECRET", default="500")}}
     # Token expiration time in seconds
     expiration: 604800 # 7 days
+
+settings:
+  neo4j:
+    username: {{get_env(name="NEO4J_USERNAME", default="warweaver")}}
+    password: {{get_env(name="NEO4J_PASSWORD", default="warweaver")}}
+    url: {{get_env(name="NEO4J_URL", default="bolt://localhost:7687")}}
+  scryfall:
+    "api_url": "https://api.scryfall.com"
+    "data_url": "https://data.scryfall.io"
