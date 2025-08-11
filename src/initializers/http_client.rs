@@ -13,8 +13,6 @@ impl Initializer for HttpClientInitializer {
         "http-client".to_string()
     }
 
-    // TODO: See if you can't just migrate the thing from services into here
-
     async fn before_run(&self, _ctx: &AppContext) -> Result<()> {
         // Initialize the shared HTTP client early in the application lifecycle
         // This ensures it's available when needed and any configuration errors
