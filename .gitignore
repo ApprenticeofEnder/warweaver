@@ -24,3 +24,6 @@ target/
 # Docker
 *.docker-compose.yml
 !*.tpl.docker-compose.yml
+
+# Data
+data/oracle_cards/data.json

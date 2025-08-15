@@ -25,6 +25,9 @@ struct BulkData {
     content_encoding: String,
 }
 
+// May just need to move these structs to the worker?
+// Or maybe make models and save them ourselves...
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RelatedCard {
     pub id: Uuid,
@@ -62,49 +65,6 @@ pub struct CardFace {
     pub mana_cost: String,
     pub name: String,
     pub object: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct CardGameplay {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub all_parts: Option<Vec<RelatedCard>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub card_faces: Option<Vec<CardFace>>,
-    pub cmc: f64,
-    pub color_identity: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub color_indicator: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub colors: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub defense: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub edhrec_rank: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub game_changer: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub hand_modifier: Option<String>,
-    pub keywords: Vec<String>,
-    pub legalities: HashMap<String, String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub life_modifier: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub loyalty: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub mana_cost: Option<String>,
-    pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub oracle_text: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub penny_rank: Option<i32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub power: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub produced_mana: Option<Vec<String>>,
-    pub reserved: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub toughness: Option<String>,
-    pub type_line: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -249,6 +209,7 @@ pub struct CardWithTags {
     pub set: String,
 
     // CardWithTags-specific field
+    #[serde(skip_deserializing)]
     pub otags: Vec<String>,
 }
 
@@ -338,6 +299,15 @@ impl Task for LoadCards {
                 .map_err(error_mapper("Unable to get text response".to_string()))?
                 .as_bytes(),
         )?;
+
+        let tag_url = reqwest::Url::parse(&loaded_settings.scryfall.api_url)
+            .map_err(error_mapper(
+                "Failed to parse Scryfall API base url".to_string(),
+            ))?
+            .join("/bulk-data/oracle-cards")
+            .map_err(error_mapper(
+                "Failed to parse Scryfall API tag url".to_string(),
+            ))?;
 
         // Update the cache last since we don't want to risk missing an update
         // TODO: Uncomment this once the feature is complete
